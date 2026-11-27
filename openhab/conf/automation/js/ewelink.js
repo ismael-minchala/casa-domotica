@@ -10,9 +10,17 @@
  * (los escribió el usuario); el token se guarda en userdata/ewelink/token.json.
  *
  * Equipos: cada Switch del grupo gEwelinkSw llamado Ewelink_<deviceid> (1 canal) o
- * Ewelink_<deviceid>_<n> (canal n, empezando en 1) se sincroniza cada minuto y sus
+ * Ewelink_<deviceid>_<n> (canal n, empezando en 1) se sincroniza cada 5 minutos y sus
  * comandos ON/OFF se envían a la nube. La lista de equipos se guarda en
  * userdata/ewelink/equipos.json (sin datos sensibles).
+ *
+ * Cupo de la API: la cuenta Standard tiene un límite mensual de llamadas (≈50 000 según el
+ * foro de eWeLink). Al superarlo la nube responde «412 invoke too much» (pasó el 26/11/2026
+ * con la sincronización cada minuto y 2 llamadas por ciclo ≈ 86 000/mes). Por eso:
+ *   - la sincronización pide solo los equipos de los items, en UNA llamada (POST por ID);
+ *   - la lista completa de la cuenta se pide una vez al día (para equipos.json);
+ *   - ante un 412 la sincronización automática se pausa 1 hora.
+ * Consumo esperado: ≈ 288 + 1 llamadas/día ≈ 9 000/mes, más las de los comandos.
  */
 
 const log = console;
@@ -36,6 +44,8 @@ const TOKEN_FILE = DIR.resolve('token.json');
 const EQUIPOS_FILE = DIR.resolve('equipos.json');
 // Equipos que GET /v2/device/thing no lista para esta app (marca "Maker"); se leen por ID
 const IDS_EXTRA = ['10000f0c77']; // Luz exterior — Sonoff 4CH
+const PAUSA_412_MS = 60 * 60000; // tras «invoke too much», no sincronizar en 1 hora
+let pausaHasta = 0;
 const http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
 function credenciales() {
@@ -182,35 +192,40 @@ function actualizarItem(nombre, valor) {
   if (it && it.state !== valor) it.postUpdate(valor);
 }
 
-function sincronizar() {
-  const r = api('GET', '/v2/device/thing?num=0');
-  if (!r) return;
-  if (!r.json || r.json.error !== 0) {
-    const err = r.json ? (r.json.error + ' ' + r.json.msg) : ('HTTP ' + r.status);
-    log.warn('eWeLink: no pude leer los equipos: ' + err);
+// IDs de equipo sacados de los nombres de los items del grupo gEwelinkSw (+ IDS_EXTRA)
+function idsDeItems() {
+  const ids = new Set(IDS_EXTRA);
+  const g = items.getItem('gEwelinkSw', true);
+  if (g) for (const it of g.members) {
+    const m = /^Ewelink_([0-9a-zA-Z]+)(?:_\d+)?$/.exec(it.name);
+    if (m) ids.add(m[1]);
+  }
+  return [...ids];
+}
+
+// Error de la respuesta (o null si fue bien); ante un 412 activa la pausa
+function errorDe(r, que) {
+  if (r && r.json && r.json.error === 0) return null;
+  const err = r ? (r.json ? r.json.error + ' ' + r.json.msg : 'HTTP ' + r.status) : 'sin respuesta';
+  if ((r && r.status === 412) || (r && r.json && r.json.error === 412)) {
+    pausaHasta = Date.now() + PAUSA_412_MS;
+    log.warn('eWeLink: cupo de la API agotado (' + err + '); pauso la sincronización 1 hora');
+    estado('Cupo de la API agotado: reintento a las ' + new Date(pausaHasta).toTimeString().slice(0, 5));
+  } else {
+    log.warn('eWeLink: ' + que + ': ' + err);
     estado('Error: ' + err);
-    return;
   }
-  const lista = (r.json.data.thingList || []).filter((t) => t.itemType === 1 || t.itemType === 2).map((t) => t.itemData);
-  // Equipos que la lista general no entrega a esta app (p. ej. marca "Maker"): se piden por ID
-  const faltan = IDS_EXTRA.filter((id) => !lista.some((d) => d.deviceid === id));
-  if (faltan.length) {
-    const r2 = api('POST', '/v2/device/thing', JSON.stringify({ thingList: faltan.map((id) => ({ itemType: 1, id: id })) }));
-    if (r2 && r2.json && r2.json.error === 0) {
-      (r2.json.data.thingList || []).forEach((t) => lista.push(t.itemData));
-    } else {
-      log.warn('eWeLink: no pude leer los equipos por ID: ' + (r2 && r2.json ? r2.json.error + ' ' + r2.json.msg : 'sin respuesta'));
-    }
-  }
-  const resumen = lista.map((d) => ({
-    deviceid: d.deviceid,
-    nombre: d.name,
-    modelo: (d.productModel || '') + (d.extra && d.extra.uiid ? ' (uiid ' + d.extra.uiid + ')' : ''),
-    online: d.online,
-    canales: d.params && d.params.switches ? d.params.switches.length : (d.params && d.params.switch ? 1 : 0),
-    params: d.params ? Object.keys(d.params) : [],
-  }));
-  guardar(EQUIPOS_FILE, resumen);
+  return err;
+}
+
+// Una sola llamada: estado de los equipos que tienen items
+function sincronizar(forzar) {
+  if (!forzar && Date.now() < pausaHasta) return;
+  const ids = idsDeItems();
+  if (!ids.length) return;
+  const r = api('POST', '/v2/device/thing', JSON.stringify({ thingList: ids.map((id) => ({ itemType: 1, id: id })) }));
+  if (!r || errorDe(r, 'no pude leer los equipos')) return;
+  const lista = (r.json.data.thingList || []).map((t) => t.itemData).filter((d) => d);
   for (const d of lista) {
     const p = d.params || {};
     if (Array.isArray(p.switches)) {
@@ -222,16 +237,33 @@ function sincronizar() {
   estado('Conectado: ' + lista.length + ' equipos, ' + lista.filter((d) => d.online).length + ' en línea');
 }
 
+// Una vez al día: lista completa de la cuenta → equipos.json (para descubrir equipos nuevos)
+function inventario() {
+  if (Date.now() < pausaHasta) return;
+  const r = api('GET', '/v2/device/thing?num=0');
+  if (!r || errorDe(r, 'no pude leer la lista de equipos')) return;
+  const lista = (r.json.data.thingList || []).filter((t) => t.itemType === 1 || t.itemType === 2).map((t) => t.itemData);
+  const resumen = lista.map((d) => ({
+    deviceid: d.deviceid,
+    nombre: d.name,
+    modelo: (d.productModel || '') + (d.extra && d.extra.uiid ? ' (uiid ' + d.extra.uiid + ')' : ''),
+    online: d.online,
+    canales: d.params && d.params.switches ? d.params.switches.length : (d.params && d.params.switch ? 1 : 0),
+    params: d.params ? Object.keys(d.params) : [],
+  }));
+  guardar(EQUIPOS_FILE, resumen);
+  const sinItem = lista.filter((d) => !idsDeItems().includes(d.deviceid));
+  if (sinItem.length) log.info('eWeLink: equipos sin item: ' + sinItem.map((d) => d.deviceid + ' (' + d.name + ')').join(', '));
+}
+
 function enviarComando(nombre, comando) {
   const m = /^Ewelink_([0-9a-zA-Z]+)(?:_(\d+))?$/.exec(nombre);
   if (!m) return;
   const valor = comando === 'ON' ? 'on' : 'off';
   const params = m[2] ? { switches: [{ switch: valor, outlet: Number(m[2]) - 1 }] } : { switch: valor };
   const r = api('POST', '/v2/device/thing/status', JSON.stringify({ type: 1, id: m[1], params: params }));
-  if (!r || !r.json || r.json.error !== 0) {
-    log.warn('eWeLink: comando ' + comando + ' a ' + nombre + ' falló: ' + (r && r.json ? r.json.error + ' ' + r.json.msg : 'sin respuesta'));
-  }
-  setTimeout(sincronizar, 3000);
+  if (errorDe(r, 'comando ' + comando + ' a ' + nombre + ' falló')) return;
+  setTimeout(() => sincronizar(true), 3000);
 }
 
 rules.JSRule({
@@ -248,8 +280,14 @@ rules.JSRule({
 
 rules.JSRule({
   name: 'eWeLink: sincronizar equipos',
-  triggers: [triggers.GenericCronTrigger('15 * * * * ?')],
+  triggers: [triggers.GenericCronTrigger('15 */5 * * * ?')],
   execute: () => { if (leerToken()) sincronizar(); },
+});
+
+rules.JSRule({
+  name: 'eWeLink: inventario diario de equipos',
+  triggers: [triggers.GenericCronTrigger('0 30 4 * * ?')],
+  execute: () => { if (leerToken()) inventario(); },
 });
 
 rules.JSRule({
