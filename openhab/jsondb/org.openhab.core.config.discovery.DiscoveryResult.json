@@ -24,7 +24,7 @@
                                                                   "representationProperty":  "macAddress",
                                                                   "flag":  "NEW",
                                                                   "label":  "MIBOX3 (192.168.18.188)",
-                                                                  "timestamp":  "2026-11-20T03:40:11.386801200Z",
+                                                                  "timestamp":  "2026-11-26T02:50:12.502913500Z",
                                                                   "timeToLive":  -1
                                                               }
                                                 },
@@ -53,7 +53,7 @@
                                                                   "representationProperty":  "macAddress",
                                                                   "flag":  "NEW",
                                                                   "label":  "Smart TV ([fe80:0:0:0:51f8:41c5:3213:69f6])",
-                                                                  "timestamp":  "2026-11-20T03:15:51.602880800Z",
+                                                                  "timestamp":  "2026-11-25T10:27:46.632364200Z",
                                                                   "timeToLive":  -1
                                                               }
                                                 },
@@ -111,7 +111,7 @@
                                                                   "representationProperty":  "macAddress",
                                                                   "flag":  "NEW",
                                                                   "label":  "tv_ale (192.168.18.166)",
-                                                                  "timestamp":  "2026-11-22T01:06:25.935226700Z",
+                                                                  "timestamp":  "2026-11-27T14:47:47.648005300Z",
                                                                   "timeToLive":  -1
                                                               }
                                                 },
@@ -168,7 +168,7 @@
                                                           "representationProperty":  "ipAddress",
                                                           "flag":  "NEW",
                                                           "label":  "Smart TV (4C6BB887BC95)",
-                                                          "timestamp":  "2026-11-20T03:11:09.454575200Z",
+                                                          "timestamp":  "2026-11-25T10:25:09.476023300Z",
                                                           "timeToLive":  -1
                                                       }
                                         },
@@ -198,7 +198,7 @@
                                                                                  "representationProperty":  "deviceId",
                                                                                  "flag":  "NEW",
                                                                                  "label":  "Smart TV",
-                                                                                 "timestamp":  "2026-11-20T03:13:25.015481200Z",
+                                                                                 "timestamp":  "2026-11-25T10:25:10.045418300Z",
                                                                                  "timeToLive":  -1
                                                                              }
                                                                },
@@ -282,12 +282,12 @@
                                                                  },
                                                 "properties":  {
                                                                    "deviceId":  "117812038",
-                                                                   "host":  "192.168.18.142"
+                                                                   "host":  "192.168.18.18"
                                                                },
                                                 "representationProperty":  "deviceId",
                                                 "flag":  "IGNORED",
                                                 "label":  "Xiaomi Mi Device  (117812038 / 0705AB46)",
-                                                "timestamp":  "2026-11-22T07:51:51.646724500Z",
+                                                "timestamp":  "2026-11-29T07:51:55.169278Z",
                                                 "timeToLive":  -1
                                             }
                               },
@@ -319,7 +319,7 @@
                                                                "representationProperty":  "deviceId",
                                                                "flag":  "NEW",
                                                                "label":  "Cargador",
-                                                               "timestamp":  "2026-11-22T07:57:39.092892600Z",
+                                                               "timestamp":  "2026-11-29T07:57:39.516101900Z",
                                                                "timeToLive":  -1
                                                            }
                                              }

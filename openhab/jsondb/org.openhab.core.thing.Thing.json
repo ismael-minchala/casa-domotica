@@ -22980,7 +22980,7 @@
                                                                "label":  "Panel",
                                                                "configuration":  {
                                                                                      "deviceId":  "022003606001947348b6",
-                                                                                     "ip":  "192.168.18.104",
+                                                                                     "ip":  "192.168.18.26",
                                                                                      "localKey":  "<REDACTED>",
                                                                                      "pollingInterval":  0,
                                                                                      "port":  6668,
@@ -23017,15 +23017,15 @@
                                                                                     "configuration":  {
                                                                                                           "dp":  2,
                                                                                                           "dp2":  1,
-                                                                                                          "max":  255.0,
-                                                                                                          "min":  11.0
+                                                                                                          "max":  255,
+                                                                                                          "min":  11
                                                                                                       }
                                                                                 }
                                                                             ],
                                                                "label":  "Garaje",
                                                                "configuration":  {
                                                                                      "deviceId":  "72016014bcddc2a368bf",
-                                                                                     "ip":  "192.168.18.105",
+                                                                                     "ip":  "192.168.18.21",
                                                                                      "localKey":  "<REDACTED>",
                                                                                      "pollingInterval":  0,
                                                                                      "port":  6668,
