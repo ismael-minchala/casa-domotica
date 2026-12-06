@@ -287,7 +287,7 @@
                                                 "representationProperty":  "deviceId",
                                                 "flag":  "IGNORED",
                                                 "label":  "Xiaomi Mi Device  (117812038 / 0705AB46)",
-                                                "timestamp":  "2026-11-29T07:51:55.169278Z",
+                                                "timestamp":  "2026-12-06T07:51:58.628595200Z",
                                                 "timeToLive":  -1
                                             }
                               },
@@ -319,7 +319,7 @@
                                                                "representationProperty":  "deviceId",
                                                                "flag":  "NEW",
                                                                "label":  "Cargador",
-                                                               "timestamp":  "2026-11-29T07:57:39.516101900Z",
+                                                               "timestamp":  "2026-12-06T07:57:39.846109400Z",
                                                                "timeToLive":  -1
                                                            }
                                              }
