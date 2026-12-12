@@ -203,6 +203,32 @@ function setStatus(text) {
 const DATOS_VIEJOS_MIN = 15;
 let avisoViejos = false;
 
+/*
+ * Respaldo cuando la nube no entrega el detalle del inversor (queryDeviceLastData → «API err 3:
+ * ERR_SYSTEM_EXCEPTION», visto desde el 11/12/2026 23:38 aunque el colector figuraba en línea).
+ * El resumen webQueryDeviceEnergyFlowEs sí responde y trae el SOC de la batería, que es lo que
+ * necesitan el ahorro automático y la autonomía. No se actualiza Energia_UltimaLectura: el resto
+ * de datos sigue sin llegar y el aviso de datos congelados debe seguir activo.
+ */
+let avisoParcial = false;
+function soloSoc(cfg) {
+  const flujo = signedCall(cfg, 'webQueryDeviceEnergyFlowEs', [
+    ['pn', device.pn], ['devcode', device.devcode], ['devaddr', device.devaddr], ['sn', device.sn],
+  ]) || {};
+  const cap = (flujo.bt_status || []).find((p) => p.par === 'bt_battery_capacity');
+  const soc = cap ? parseFloat(cap.val) : NaN;
+  if (isNaN(soc)) {
+    throw new Error('la nube no entrega el detalle (err 3) ni el SOC');
+  }
+  items.getItem('Bateria_SOC').postUpdate(Math.round(soc) + ' %');
+  setStatus('Parcial: la nube DessMonitor no entrega el detalle (err 3); solo SOC ' + Math.round(soc) +
+    ' % a las ' + time.ZonedDateTime.now().format(time.DateTimeFormatter.ofPattern('HH:mm')));
+  if (!avisoParcial) {
+    log.warn('DessMonitor: queryDeviceLastData falla (err 3); uso webQueryDeviceEnergyFlowEs solo para el SOC (' + soc + ' %)');
+    avisoParcial = true;
+  }
+}
+
 function poll() {
   const cfg = loadConfig();
   if (!cfg || !cfg.usuario || !cfg.passwordSha1) {
@@ -213,9 +239,23 @@ function poll() {
     if (!device) {
       device = discoverDevice(cfg);
     }
-    const dat = signedCall(cfg, 'queryDeviceLastData', [
-      ['i18n', 'en'], ['pn', device.pn], ['devcode', device.devcode], ['devaddr', device.devaddr], ['sn', device.sn],
-    ]);
+    let dat;
+    try {
+      dat = signedCall(cfg, 'queryDeviceLastData', [
+        ['i18n', 'en'], ['pn', device.pn], ['devcode', device.devcode], ['devaddr', device.devaddr], ['sn', device.sn],
+      ]);
+    } catch (e) {
+      // Fallo del servidor con sesión y equipo válidos: no repetir login ni descubrimiento
+      if (/^API err 3\b/.test(e.message)) {
+        soloSoc(cfg);
+        return;
+      }
+      throw e;
+    }
+    if (avisoParcial) {
+      log.info('DessMonitor: la nube vuelve a entregar el detalle del inversor');
+      avisoParcial = false;
+    }
     const points = collectPoints(dat, []);
     if (points.length === 0) {
       throw new Error('queryDeviceLastData sin datos');
