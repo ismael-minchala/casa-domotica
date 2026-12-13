@@ -251,11 +251,11 @@
                                                                        ],
                                                           "label":  "MIBOX3",
                                                           "configuration":  {
-                                                                                "delay":  0,
-                                                                                "googletvPort":  6466,
-                                                                                "heartbeat":  5,
-                                                                                "ipAddress":  "192.168.18.188",
-                                                                                "reconnect":  60
+                                                                                "delay":  0.0,
+                                                                                "googletvPort":  6466.0,
+                                                                                "heartbeat":  5.0,
+                                                                                "ipAddress":  "192.168.18.25",
+                                                                                "reconnect":  60.0
                                                                             },
                                                           "properties":  {
                                                                              "androidVersion":  "unknown",
@@ -671,12 +671,12 @@
                                                                        ],
                                                           "label":  "tv_ale (F0B040516631)",
                                                           "configuration":  {
-                                                                                "delay":  0,
-                                                                                "googletvPort":  6466,
+                                                                                "delay":  0.0,
+                                                                                "googletvPort":  6466.0,
                                                                                 "gtvEnabled":  true,
-                                                                                "heartbeat":  5,
-                                                                                "ipAddress":  "192.168.18.166",
-                                                                                "reconnect":  60
+                                                                                "heartbeat":  5.0,
+                                                                                "ipAddress":  "192.168.18.24",
+                                                                                "reconnect":  60.0
                                                                             },
                                                           "properties":  {
                                                                              "androidVersion":  "unknown",
@@ -1256,9 +1256,9 @@
                                                                                               ],
                                                                                  "label":  "MIBOX3",
                                                                                  "configuration":  {
-                                                                                                       "ipAddress":  "192.168.18.188",
+                                                                                                       "ipAddress":  "192.168.18.25",
                                                                                                        "port":  8009,
-                                                                                                       "refreshRate":  10.0
+                                                                                                       "refreshRate":  10
                                                                                                    },
                                                                                  "properties":  {
                                                                                                     "deviceId":  "058e8483ee50da4c00f80597dc1eb1d9"
@@ -1856,9 +1856,9 @@
                                                                                               ],
                                                                                  "label":  "tv_ale (Chromecast)",
                                                                                  "configuration":  {
-                                                                                                       "ipAddress":  "192.168.18.166",
+                                                                                                       "ipAddress":  "192.168.18.24",
                                                                                                        "port":  8009,
-                                                                                                       "refreshRate":  10.0
+                                                                                                       "refreshRate":  10
                                                                                                    },
                                                                                  "properties":  {
                                                                                                     "deviceId":  "3b454289256b93f9c373004b38eec281"
@@ -3403,60 +3403,6 @@
                                                                         "kind":  "STATE",
                                                                         "label":  "LED Controls",
                                                                         "description":  "Turn the LED ON and OFF and if supported also 0-100% dimming.",
-                                                                        "defaultTags":  [
-
-                                                                                        ],
-                                                                        "properties":  {
-
-                                                                                       },
-                                                                        "configuration":  {
-
-                                                                                          }
-                                                                    },
-                                                                    {
-                                                                        "uid":  "ipcamera:amcrest:nvr_ch4:pan",
-                                                                        "id":  "pan",
-                                                                        "channelTypeUID":  "ipcamera:pan",
-                                                                        "itemType":  "Dimmer",
-                                                                        "kind":  "STATE",
-                                                                        "label":  "Pan",
-                                                                        "description":  "Pan the camera to a new position.",
-                                                                        "defaultTags":  [
-
-                                                                                        ],
-                                                                        "properties":  {
-
-                                                                                       },
-                                                                        "configuration":  {
-
-                                                                                          }
-                                                                    },
-                                                                    {
-                                                                        "uid":  "ipcamera:amcrest:nvr_ch4:tilt",
-                                                                        "id":  "tilt",
-                                                                        "channelTypeUID":  "ipcamera:tilt",
-                                                                        "itemType":  "Dimmer",
-                                                                        "kind":  "STATE",
-                                                                        "label":  "Tilt",
-                                                                        "description":  "Tilt the camera to a new position.",
-                                                                        "defaultTags":  [
-
-                                                                                        ],
-                                                                        "properties":  {
-
-                                                                                       },
-                                                                        "configuration":  {
-
-                                                                                          }
-                                                                    },
-                                                                    {
-                                                                        "uid":  "ipcamera:amcrest:nvr_ch4:zoom",
-                                                                        "id":  "zoom",
-                                                                        "channelTypeUID":  "ipcamera:zoom",
-                                                                        "itemType":  "Dimmer",
-                                                                        "kind":  "STATE",
-                                                                        "label":  "Zoom",
-                                                                        "description":  "Zoom the camera to a new value.",
                                                                         "defaultTags":  [
 
                                                                                         ],
@@ -23017,8 +22963,8 @@
                                                                                     "configuration":  {
                                                                                                           "dp":  2,
                                                                                                           "dp2":  1,
-                                                                                                          "max":  255,
-                                                                                                          "min":  11
+                                                                                                          "max":  255.0,
+                                                                                                          "min":  11.0
                                                                                                       }
                                                                                 }
                                                                             ],
@@ -23095,8 +23041,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  7,
-                                                                                                            "max":  86400,
-                                                                                                            "min":  0
+                                                                                                            "max":  86400.0,
+                                                                                                            "min":  0.0
                                                                                                         }
                                                                                   },
                                                                                   {
@@ -23114,8 +23060,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  8,
-                                                                                                            "max":  86400,
-                                                                                                            "min":  0
+                                                                                                            "max":  86400.0,
+                                                                                                            "min":  0.0
                                                                                                         }
                                                                                   },
                                                                                   {
@@ -23262,8 +23208,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  2,
-                                                                                                            "max":  100,
-                                                                                                            "min":  0
+                                                                                                            "max":  100.0,
+                                                                                                            "min":  0.0
                                                                                                         }
                                                                                   },
                                                                                   {
@@ -23281,8 +23227,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  7,
-                                                                                                            "max":  60,
-                                                                                                            "min":  0
+                                                                                                            "max":  60.0,
+                                                                                                            "min":  0.0
                                                                                                         }
                                                                                   },
                                                                                   {
@@ -23422,8 +23368,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  19,
-                                                                                                            "max":  125,
-                                                                                                            "min":  -55
+                                                                                                            "max":  125.0,
+                                                                                                            "min":  -55.0
                                                                                                         }
                                                                                   },
                                                                                   {
@@ -23441,8 +23387,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  101,
-                                                                                                            "max":  100,
-                                                                                                            "min":  0
+                                                                                                            "max":  100.0,
+                                                                                                            "min":  0.0
                                                                                                         }
                                                                                   },
                                                                                   {
@@ -23537,8 +23483,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  7,
-                                                                                                            "max":  86400,
-                                                                                                            "min":  0
+                                                                                                            "max":  86400.0,
+                                                                                                            "min":  0.0
                                                                                                         }
                                                                                   },
                                                                                   {
@@ -23556,8 +23502,8 @@
                                                                                                      },
                                                                                       "configuration":  {
                                                                                                             "dp":  8,
-                                                                                                            "max":  86400,
-                                                                                                            "min":  0
+                                                                                                            "max":  86400.0,
+                                                                                                            "min":  0.0
                                                                                                         }
                                                                                   },
                                                                                   {
