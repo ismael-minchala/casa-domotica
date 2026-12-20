@@ -251,11 +251,11 @@
                                                                        ],
                                                           "label":  "MIBOX3",
                                                           "configuration":  {
-                                                                                "delay":  0.0,
-                                                                                "googletvPort":  6466.0,
-                                                                                "heartbeat":  5.0,
+                                                                                "delay":  0,
+                                                                                "googletvPort":  6466,
+                                                                                "heartbeat":  5,
                                                                                 "ipAddress":  "192.168.18.25",
-                                                                                "reconnect":  60.0
+                                                                                "reconnect":  60
                                                                             },
                                                           "properties":  {
                                                                              "androidVersion":  "unknown",
@@ -671,12 +671,12 @@
                                                                        ],
                                                           "label":  "tv_ale (F0B040516631)",
                                                           "configuration":  {
-                                                                                "delay":  0.0,
-                                                                                "googletvPort":  6466.0,
+                                                                                "delay":  0,
+                                                                                "googletvPort":  6466,
                                                                                 "gtvEnabled":  true,
-                                                                                "heartbeat":  5.0,
+                                                                                "heartbeat":  5,
                                                                                 "ipAddress":  "192.168.18.24",
-                                                                                "reconnect":  60.0
+                                                                                "reconnect":  60
                                                                             },
                                                           "properties":  {
                                                                              "androidVersion":  "unknown",
